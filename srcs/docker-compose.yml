@@ -1,0 +1,63 @@
+version: "3.8"
+services:
+  mariadb:
+    image: mariadb:molamham
+    build: ./requirements/mariadb
+    restart: unless-stopped
+    networks: [inception]
+    environment:
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+    secrets: [db_root, db_password]
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /var/lib/mysql/.configured && mariadb-admin ping --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  wordpress:
+    image: wordpress:molamham
+    build: ./requirements/wordpress
+    restart: unless-stopped
+    networks: [inception]
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    env_file: .env
+    secrets: [db_password, wp_owner, wp_author]
+    volumes:
+      - website:/var/www/html
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+  nginx:
+    image: nginx:molamham
+    build: ./requirements/nginx
+    restart: unless-stopped
+    networks: [inception]
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME}
+    ports:
+      - "${LISTEN_IP:-0.0.0.0}:443:443"
+    volumes:
+      - website:/var/www/html:ro
+networks:
+  inception:
+volumes:
+  website:
+  database:
+secrets:
+  db_root:
+    file: ../secrets/db_root
+  db_password:
+    file: ../secrets/db_password
+  wp_owner:
+    file: ../secrets/wp_owner
+  wp_author:
+    file: ../secrets/wp_author
