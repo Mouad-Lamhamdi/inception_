@@ -8,7 +8,7 @@ Three Debian Bookworm images host a WordPress blog. NGINX terminates HTTPS and s
 
 ## Instructions
 
-On a fresh school VM, follow [the developer guide](DEV_DOC.md) to configure Docker storage and name resolution first. Run `make` and open https://molamham.42.fr. See [the user guide](USER_DOC.md) for sign-in and shutdown.
+Follow the [VM setup guide](VM_SETUP.md) to install Docker and configure storage and the domain. Run `make` from the repository root and open https://molamham.42.fr. See the [user guide](USER_DOC.md) for sign-in and the [developer guide](DEV_DOC.md) for configuration.
 
 ## Project description
 
@@ -29,4 +29,4 @@ The Makefile calls Compose using the definitions under srcs. Each service direct
 - [WP-CLI commands](https://developer.wordpress.org/cli/commands/)
 - [MariaDB documentation](https://mariadb.com/docs/)
 
-AI assisted with interpreting the subject, drafting the Dockerfiles, scripts, Compose configuration, Makefile and documentation, and checking the laptop deployment.
+I used AI to review the subject, draft the Dockerfiles, scripts, Compose configuration, Makefile and documentation, and test the deployment.

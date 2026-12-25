@@ -140,7 +140,7 @@ git log -1 --oneline
 
 If GitHub requests authentication for a private repository, use your GitHub username and a personal access token at the password prompt. Keep the token out of the URL. If GitHub SSH access is already configured, the alternative clone command is `git clone git@github.com:Mouad-Lamhamdi/inception_.git inception`.
 
-Check for `Makefile`, `srcs/`, `tools/` and the Markdown guides. The initial implementation was commit `2884f85`. This guide is in a later commit, so stay on the current `main` branch.
+Check that the repository contains the Makefile, `srcs/` and the Markdown guides.
 
 ## 8. Generate local settings and passwords
 

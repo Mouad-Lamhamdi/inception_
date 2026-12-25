@@ -1,11 +1,21 @@
-PROJECT ?= molamham
-COMPOSE = $(shell docker compose version >/dev/null 2>&1 && echo docker compose || echo docker-compose) -p $(PROJECT) --env-file srcs/.env -f srcs/docker-compose.yml
+DOCKER_COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo docker compose || echo docker-compose)
+COMPOSE := $(DOCKER_COMPOSE) -p molamham --env-file srcs/.env -f srcs/docker-compose.yml
+
 .PHONY: all init build up down logs ps stop restart
+
 all: up
+
 init:
-	sh tools/init.sh
+	@set -e; umask 077; \
+	test -f srcs/.env || cp srcs/.env.example srcs/.env; \
+	mkdir -p secrets; \
+	for key in db_root db_password wp_owner wp_author; do \
+		test -s secrets/$$key || openssl rand -hex 24 > secrets/$$key; \
+	done
+
 build: init
 	$(COMPOSE) build
+
 up: init
 	$(COMPOSE) up -d --build
 	@for attempt in 1 2 3 4 5 6 7 8 9 10; do \
@@ -14,5 +24,6 @@ up: init
 		fi; \
 		sleep 1; \
 	done; echo "HTTPS startup failed. Check make logs." >&2; exit 1
+
 down logs ps stop restart:
 	$(COMPOSE) $@
